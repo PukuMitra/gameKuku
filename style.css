@@ -1,0 +1,35 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 40px;
+}
+
+.menu {
+    margin-top: 50px;
+}
+
+button {
+    padding: 15px 30px;
+    margin: 15px;
+    border: none;
+    border-radius: 30px;
+    background: white;
+    color: #ff4d6d;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #ffe0ea;
+}
+
+.back-btn {
+    margin-top: 20px;
+}

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Love Puzzle 💖</title>
+
+<style>
+body {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ff9a9e,#fecfef);
+}
+
+h1 { color: white; }
+
+/* MAIN LAYOUT */
+.game-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 60px;
+    margin-top: 40px;
+}
+
+/* TRAY (LEFT) */
+#traySection {
+    width: 420px;
+}
+
+#tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+/* BOARD (CENTER) */
+#board {
+    width: 408px;
+    height: 408px;
+    display: grid;
+    grid-template-columns: repeat(4, 100px);
+    grid-template-rows: repeat(4, 100px);
+    gap: 2px;
+    background: white;
+    padding: 4px;
+    border-radius: 20px;
+}
+
+.slot {
+    width: 100px;
+    height: 100px;
+    background: #ffe6ea;
+    border-radius: 15px;
+}
+
+/* PIECES */
+.piece {
+    width: 95px;
+    height: 95px;
+    border-radius: 15px;
+    cursor: grab;
+    background-image: url("yourimage.jpg"); /* Replace with your romantic image */
+    background-size: 400px 400px;
+    transition: transform 0.2s;
+}
+
+.piece.correct {
+    animation: snap 0.3s ease;
+}
+
+@keyframes snap {
+    0% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.shake {
+    animation: shake 0.3s;
+}
+
+@keyframes shake {
+    0% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+}
+
+/* INFO BOX (RIGHT) */
+#infoBox {
+    width: 260px;
+    background: rgba(255,255,255,0.2);
+    padding: 20px;
+    border-radius: 20px;
+    backdrop-filter: blur(8px);
+    color: white;
+}
+
+#winMessage {
+    margin-top: 20px;
+    display: none;
+    font-size: 18px;
+}
+
+button {
+    padding: 10px 20px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 25px;
+    background: white;
+    color: #ff4d6d;
+    cursor: pointer;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h1>💖 Love Puzzle 💖... last year freshers image 🤭bubu </h1>
+<h2>also click outside once😉</h2>
+
+<!-- 🎵 Background Music -->
+<audio id="bgMusic" loop>
+    <source src="i_wanna_be_yours.mp3" type="audio/mpeg">
+</audio>
+
+<div class="game-wrapper">
+
+    <!-- LEFT: TRAY -->
+    <div id="traySection">
+        <h3 style="color:white;">🧩 Pieces</h3>
+        <div id="tray"></div>
+        <button onclick="shuffleTray()">Shuffle 🔀</button>
+        <br>
+        <a href="index.html">
+            <button>⬅ Back</button>
+        </a>
+    </div>
+
+    <!-- CENTER: BOARD -->
+    <div>
+        <div id="board"></div>
+    </div>
+
+    <!-- RIGHT: INFO -->
+    <div id="infoBox">
+        <h3>Arrange The Pieces 💕</h3>
+        <p>Drag pieces into correct spots.</p>
+        <p id="moves">Moves: 0</p>
+        <p id="timer">Time: 0s</p>
+
+        <div id="winMessage">
+            💘 YOU COMPLETED MY HEART 💘
+        </div>
+    </div>
+
+</div>
+
+<script>
+const board = document.getElementById("board");
+const tray = document.getElementById("tray");
+const winMessage = document.getElementById("winMessage");
+const bgMusic = document.getElementById("bgMusic");
+
+let placedCount = 0;
+let moves = 0;
+let seconds = 0;
+let timerInterval;
+
+/* 🎵 Play music after first click (browser rule safe) */
+document.body.addEventListener("click", function(){
+    bgMusic.play();
+}, { once: true });
+
+function startTimer(){
+    timerInterval = setInterval(()=>{
+        seconds++;
+        document.getElementById("timer").innerText = "Time: " + seconds + "s";
+    },1000);
+}
+startTimer();
+
+/* CREATE BOARD */
+for(let i=0;i<16;i++){
+    const slot = document.createElement("div");
+    slot.classList.add("slot");
+    slot.dataset.index = i;
+
+    slot.addEventListener("dragover", e => e.preventDefault());
+
+    slot.addEventListener("drop", function(e){
+        e.preventDefault();
+        const pieceId = e.dataTransfer.getData("text");
+        const piece = document.getElementById(pieceId);
+
+        moves++;
+        document.getElementById("moves").innerText = "Moves: " + moves;
+
+        if(piece.dataset.index === this.dataset.index){
+            this.appendChild(piece);
+            piece.draggable = false;
+            piece.classList.add("correct");
+            placedCount++;
+            checkWin();
+        } else {
+            piece.classList.add("shake");
+            setTimeout(()=> piece.classList.remove("shake"),300);
+        }
+    });
+
+    board.appendChild(slot);
+}
+
+/* CREATE PIECES */
+for(let i=0;i<16;i++){
+    const piece = document.createElement("div");
+    piece.classList.add("piece");
+    piece.id = "piece"+i;
+    piece.dataset.index = i;
+    piece.draggable = true;
+
+    let x = (i % 4) * 100;
+    let y = Math.floor(i / 4) * 100;
+    piece.style.backgroundPosition = `-${x}px -${y}px`;
+
+    piece.addEventListener("dragstart", e=>{
+        e.dataTransfer.setData("text", e.target.id);
+    });
+
+    tray.appendChild(piece);
+}
+
+/* SHUFFLE */
+function shuffleTray(){
+    const pieces = Array.from(tray.children);
+    pieces.sort(()=>Math.random()-0.5);
+    pieces.forEach(p=>tray.appendChild(p));
+}
+
+/* CHECK WIN */
+function checkWin(){
+    if(placedCount===16){
+        clearInterval(timerInterval);
+        winMessage.style.display="block";
+    }
+}
+</script>
+
+</body>
+</html>
